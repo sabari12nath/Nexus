@@ -1,19 +1,27 @@
-'use client'
-import React, { useState } from 'react';
-import { 
-  ArrowLeft, User, Search, Plus, Pill, 
-  Edit, Check, X, Printer
-} from 'lucide-react';
+"use client";
+
+import React, { useState } from "react";
+import {
+  ArrowLeft,
+  Search,
+  Plus,
+  Pill,
+  Check,
+  X,
+  Printer,
+  ShieldCheck,
+  Building2,
+} from "lucide-react";
 
 interface Prescription {
   id: string;
   patientName: string;
-  patientId: string;
+  nhsNumber: string;
   medication: string;
   dosage: string;
   frequency: string;
   duration: string;
-  status: 'Active' | 'Completed' | 'Expired';
+  status: "Active" | "Completed" | "Expired";
   prescribedDate: string;
   expiryDate: string;
   instructions: string;
@@ -23,156 +31,258 @@ interface Prescription {
   pharmacy: string;
 }
 
+const initialPrescriptions: {
+  current: Prescription[];
+  past: Prescription[];
+} = {
+  current: [
+    {
+      id: "FP10-88412",
+      patientName: "Vibha Jayarajan",
+      nhsNumber: "943 476 5919",
+      medication: "Amoxicillin 500mg Capsules",
+      dosage: "500mg",
+      frequency: "Three times daily",
+      duration: "7 days",
+      status: "Active",
+      prescribedDate: "2025-03-18",
+      expiryDate: "2025-06-18",
+      instructions: "Complete the full 7-day course. May be taken with or after food.",
+      prescribedBy: "Dr. Emma Chen",
+      refills: 2,
+      refillsRemaining: 2,
+      pharmacy: "Boots Pharmacy, Kensington",
+    },
+    {
+      id: "FP10-88409",
+      patientName: "Abdul-Nishan",
+      nhsNumber: "485 777 3456",
+      medication: "Ramipril 10mg Capsules",
+      dosage: "10mg",
+      frequency: "Once daily",
+      duration: "28 days",
+      status: "Active",
+      prescribedDate: "2025-03-15",
+      expiryDate: "2026-03-15",
+      instructions: "Take in the morning. Monitor blood pressure weekly.",
+      prescribedBy: "Dr. James Reid",
+      refills: 12,
+      refillsRemaining: 11,
+      pharmacy: "LloydsDirect EPS",
+    },
+    {
+      id: "FP10-88394",
+      patientName: "Abayomi Johnson",
+      nhsNumber: "731 288 4021",
+      medication: "Atorvastatin 20mg Tablets",
+      dosage: "20mg",
+      frequency: "Once daily at night",
+      duration: "28 days",
+      status: "Active",
+      prescribedDate: "2025-03-05",
+      expiryDate: "2026-03-05",
+      instructions: "Take at night. Avoid excessive grapefruit juice.",
+      prescribedBy: "Dr. James Reid",
+      refills: 12,
+      refillsRemaining: 11,
+      pharmacy: "Day Lewis Pharmacy, Marylebone",
+    },
+  ],
+  past: [
+    {
+      id: "FP10-87920",
+      patientName: "Vibha Jayarajan",
+      nhsNumber: "943 476 5919",
+      medication: "Cetirizine 10mg Tablets",
+      dosage: "10mg",
+      frequency: "Once daily",
+      duration: "14 days",
+      status: "Completed",
+      prescribedDate: "2025-02-10",
+      expiryDate: "2025-05-10",
+      instructions: "Take once daily for seasonal allergic rhinitis.",
+      prescribedBy: "Dr. Emma Chen",
+      refills: 0,
+      refillsRemaining: 0,
+      pharmacy: "Boots Pharmacy, Kensington",
+    },
+    {
+      id: "FP10-87615",
+      patientName: "Rebecca Gifts",
+      nhsNumber: "529 143 8870",
+      medication: "Sumatriptan 50mg Tablets",
+      dosage: "50mg",
+      frequency: "PRN at migraine onset",
+      duration: "30 days",
+      status: "Expired",
+      prescribedDate: "2024-12-15",
+      expiryDate: "2025-03-15",
+      instructions:
+        "Take one 50mg tablet at first sign of migraine. Do not exceed 200mg in 24 hours.",
+      prescribedBy: "Dr. James Reid",
+      refills: 2,
+      refillsRemaining: 1,
+      pharmacy: "Chelsea Pharmacy",
+    },
+  ],
+};
+
 const PrescriptionPage = () => {
-  const [activeTab, setActiveTab] = useState<'current' | 'past'>('current');
-  const [selectedPrescription, setSelectedPrescription] = useState<Prescription | null>(null);
+  const [prescriptions, setPrescriptions] = useState(initialPrescriptions);
+  const [activeTab, setActiveTab] = useState<"current" | "past">("current");
+  const [selectedPrescription, setSelectedPrescription] =
+    useState<Prescription | null>(null);
   const [showNewPrescription, setShowNewPrescription] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
 
-  // Mock prescription data
-  const prescriptions: { current: Prescription[]; past: Prescription[] } = {
-    current: [
-      {
-        id: 'P-1001',
-        patientName: 'Vibha Jayarajan',
-        patientId: 'PT-5423',
-        medication: 'Amoxicillin',
-        dosage: '500mg',
-        frequency: 'Three times daily',
-        duration: '7 days',
-        status: 'Active',
-        prescribedDate: '2025-03-18',
-        expiryDate: '2025-06-18',
-        instructions: 'Take with food to reduce stomach upset.',
-        prescribedBy: 'Dr. Emma Chen',
-        refills: 2,
-        refillsRemaining: 2,
-        pharmacy: 'Central Pharmacy'
-      },
-      {
-        id: 'P-1002',
-        patientName: 'Abdul-Nishan',
-        patientId: 'PT-3867',
-        medication: 'Lisinopril',
-        dosage: '10mg',
-        frequency: 'Once daily',
-        duration: '30 days',
-        status: 'Active',
-        prescribedDate: '2025-03-15',
-        expiryDate: '2026-03-15',
-        instructions: 'Take in the morning.',
-        prescribedBy: 'You',
-        refills: 12,
-        refillsRemaining: 11,
-        pharmacy: 'MediCare Pharmacy'
-      },
-      {
-        id: 'P-1003',
-        patientName: 'Abayomi Johnson',
-        patientId: 'PT-4219',
-        medication: 'Atorvastatin',
-        dosage: '20mg',
-        frequency: 'Once daily',
-        duration: '30 days',
-        status: 'Active',
-        prescribedDate: '2025-03-05',
-        expiryDate: '2026-03-05',
-        instructions: 'Take in the evening.',
-        prescribedBy: 'You',
-        refills: 12,
-        refillsRemaining: 11,
-        pharmacy: 'HealthPlus Pharmacy'
-      }
-    ],
-    past: [
-      {
-        id: 'P-0987',
-        patientName: 'Vibha Jayarajan',
-        patientId: 'PT-5423',
-        medication: 'Cetirizine',
-        dosage: '10mg',
-        frequency: 'Once daily',
-        duration: '14 days',
-        status: 'Completed',
-        prescribedDate: '2025-02-10',
-        expiryDate: '2025-05-10',
-        instructions: 'Take at night for allergies.',
-        prescribedBy: 'Dr. Emma Chen',
-        refills: 0,
-        refillsRemaining: 0,
-        pharmacy: 'Central Pharmacy'
-      },
-      {
-        id: 'P-0975',
-        patientName: 'Rebecca Gifts',
-        patientId: 'PT-6135',
-        medication: 'Sumatriptan',
-        dosage: '50mg',
-        frequency: 'As needed for migraine',
-        duration: '30 days',
-        status: 'Expired',
-        prescribedDate: '2024-12-15',
-        expiryDate: '2025-03-15',
-        instructions: 'Take at first sign of migraine. Do not exceed 200mg in 24 hours.',
-        prescribedBy: 'You',
-        refills: 2,
-        refillsRemaining: 1,
-        pharmacy: 'MediCare Pharmacy'
-      }
-    ]
-  };
+  const [newForm, setNewForm] = useState({
+    patientName: "",
+    nhsNumber: "",
+    medication: "",
+    dosage: "",
+    frequency: "Once daily",
+    durationValue: "28",
+    durationUnit: "days",
+    startDate: "2025-03-21",
+    refills: "3",
+    pharmacy: "Boots Pharmacy, Kensington",
+    instructions: "",
+  });
 
-  // Helper functions
-  const formatDate = (dateString: string) => {
-    const options: Intl.DateTimeFormatOptions = { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    };
-    return new Date(dateString).toLocaleDateString(undefined, options);
-  };
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
 
-  const handleSelectPrescription = (prescription: Prescription) => {
-    setSelectedPrescription(prescription);
-    setShowNewPrescription(false);
-  };
-
-  const handleNewPrescription = () => {
-    setSelectedPrescription(null);
-    setShowNewPrescription(true);
-  };
-
-  const handleBack = () => {
-    setSelectedPrescription(null);
-    setShowNewPrescription(false);
-  };
-
-  // Filter prescriptions based on search query
   const filteredPrescriptions = {
-    current: prescriptions.current.filter(prescription => 
-      prescription.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      prescription.medication.toLowerCase().includes(searchQuery.toLowerCase())
+    current: prescriptions.current.filter(
+      (p) =>
+        p.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.medication.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.nhsNumber.includes(searchQuery)
     ),
-    past: prescriptions.past.filter(prescription => 
-      prescription.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      prescription.medication.toLowerCase().includes(searchQuery.toLowerCase())
-    )
+    past: prescriptions.past.filter(
+      (p) =>
+        p.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.medication.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.nhsNumber.includes(searchQuery)
+    ),
+  };
+
+  const handleSavePrescription = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newForm.patientName.trim() || !newForm.medication.trim()) return;
+
+    const start = new Date(newForm.startDate || "2025-03-21");
+    const expiry = new Date(start);
+    expiry.setMonth(expiry.getMonth() + 6);
+
+    const created: Prescription = {
+      id: `FP10-${Math.floor(10000 + Math.random() * 90000)}`,
+      patientName: newForm.patientName.trim(),
+      nhsNumber: newForm.nhsNumber.trim() || "490 312 7741",
+      medication: newForm.medication.trim(),
+      dosage: newForm.dosage.trim() || "As directed",
+      frequency: newForm.frequency,
+      duration: `${newForm.durationValue} ${newForm.durationUnit}`,
+      status: "Active",
+      prescribedDate: start.toISOString().slice(0, 10),
+      expiryDate: expiry.toISOString().slice(0, 10),
+      instructions:
+        newForm.instructions.trim() || "Take as directed by clinician.",
+      prescribedBy: "Dr. James Reid",
+      refills: Number(newForm.refills) || 0,
+      refillsRemaining: Number(newForm.refills) || 0,
+      pharmacy: newForm.pharmacy,
+    };
+
+    setPrescriptions((prev) => ({
+      ...prev,
+      current: [created, ...prev.current],
+    }));
+    setShowNewPrescription(false);
+    setActiveTab("current");
+    setSelectedPrescription(created);
+  };
+
+  const handleRenew = (rx: Prescription) => {
+    const updated: Prescription = {
+      ...rx,
+      refills: rx.refills + 1,
+      refillsRemaining: rx.refillsRemaining + 1,
+      prescribedDate: new Date().toISOString().slice(0, 10),
+    };
+    setPrescriptions((prev) => ({
+      ...prev,
+      current: prev.current.map((p) => (p.id === rx.id ? updated : p)),
+    }));
+    setSelectedPrescription(updated);
+  };
+
+  const handleCancelRx = (rx: Prescription) => {
+    const cancelled: Prescription = { ...rx, status: "Expired" };
+    setPrescriptions((prev) => ({
+      current: prev.current.filter((p) => p.id !== rx.id),
+      past: [cancelled, ...prev.past],
+    }));
+    setSelectedPrescription(cancelled);
+  };
+
+  const statusPill = (status: Prescription["status"]) => {
+    if (status === "Active") {
+      return (
+        <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          Active EPS
+        </span>
+      );
+    }
+    if (status === "Expired") {
+      return (
+        <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200">
+          Expired
+        </span>
+      );
+    }
+    return (
+      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+        Completed
+      </span>
+    );
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex flex-col min-h-full bg-slate-50">
       {/* Header */}
-      <header className="bg-white shadow-sm p-4 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto flex items-center">
-          {(selectedPrescription || showNewPrescription) && (
-            <button 
-              onClick={handleBack}
-              className="mr-4 p-2 rounded-full hover:bg-gray-100"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-          )}
-          <h1 className="text-2xl font-semibold">Prescriptions</h1>
+      <header className="bg-white border-b border-slate-200/80 sticky top-0 z-20">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            {(selectedPrescription || showNewPrescription) && (
+              <button
+                onClick={() => {
+                  setSelectedPrescription(null);
+                  setShowNewPrescription(false);
+                }}
+                className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+            )}
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+                Electronic Prescribing (EPS / FP10)
+              </h1>
+              <p className="text-xs text-slate-500 mt-0.5">
+                NHS Electronic Prescription Service &amp; Private Prescribing
+              </p>
+            </div>
+          </div>
+
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Smartcard Authenticated
+          </span>
         </div>
       </header>
 
@@ -180,405 +290,463 @@ const PrescriptionPage = () => {
       <div className="flex-1">
         <div className="max-w-7xl mx-auto p-6">
           {selectedPrescription ? (
-            // Prescription Details View
             <div className="space-y-6">
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <div className="flex items-start justify-between mb-6">
+              <div className="bg-white rounded-xl border border-slate-200/80 shadow-2xs p-6 space-y-6">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
                   <div>
-                    <h2 className="text-xl font-medium text-gray-800">Prescription Details</h2>
-                    <p className="text-gray-500">Prescription ID: {selectedPrescription.id}</p>
+                    <span className="text-xs font-mono text-[#005EB8] font-semibold">
+                      {selectedPrescription.id}
+                    </span>
+                    <h2 className="text-xl font-semibold text-slate-900 mt-1">
+                      {selectedPrescription.medication}
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Prescribed by {selectedPrescription.prescribedBy}
+                    </p>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                    selectedPrescription.status === 'Active' 
-                      ? 'bg-green-100 text-green-800' 
-                      : selectedPrescription.status === 'Expired'
-                        ? 'bg-red-100 text-red-800'
-                        : 'bg-gray-100 text-gray-800'
-                  }`}>
-                    {selectedPrescription.status}
-                  </span>
+                  {statusPill(selectedPrescription.status)}
                 </div>
-                
-                {/* Patient Info */}
-                <div className="flex items-center mb-6 p-4 bg-gray-50 rounded-lg">
-                  <div className="flex-shrink-0 h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-800 font-medium mr-4">
-                    {selectedPrescription.patientName.split(' ').map(n => n[0]).join('')}
+
+                {/* Patient Strip */}
+                <div className="flex items-center gap-4 p-4 bg-slate-50 border border-slate-200/70 rounded-xl">
+                  <div className="h-11 w-11 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-[#005EB8] font-semibold text-sm shrink-0">
+                    {selectedPrescription.patientName
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")}
                   </div>
                   <div>
-                    <h3 className="text-lg font-medium">{selectedPrescription.patientName}</h3>
-                    <p className="text-gray-500">Patient ID: {selectedPrescription.patientId}</p>
+                    <h3 className="text-sm font-semibold text-slate-900">
+                      {selectedPrescription.patientName}
+                    </h3>
+                    <p className="text-xs text-slate-500 font-mono mt-0.5">
+                      NHS No: {selectedPrescription.nhsNumber}
+                    </p>
                   </div>
-                  <button className="ml-auto text-blue-600 flex items-center">
-                    <User className="h-4 w-4 mr-1" />
-                    View Patient
-                  </button>
+                  <div className="ml-auto hidden sm:flex items-center gap-1.5 text-xs text-slate-600">
+                    <Building2 className="h-4 w-4 text-slate-400" />
+                    {selectedPrescription.pharmacy}
+                  </div>
                 </div>
-                
-                {/* Medication Details */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                  <div>
-                    <h3 className="text-md font-medium mb-4 text-gray-700">Medication Information</h3>
-                    <div className="space-y-4">
-                      <div>
-                        <p className="text-sm text-gray-500">Medication</p>
-                        <p className="font-medium">{selectedPrescription.medication}</p>
+
+                {/* Medication Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      BNF Regimen
+                    </h3>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/60">
+                        <p className="text-xs text-slate-500">Dose</p>
+                        <p className="font-semibold text-slate-900 mt-0.5">
+                          {selectedPrescription.dosage}
+                        </p>
                       </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Dosage</p>
-                        <p className="font-medium">{selectedPrescription.dosage}</p>
+                      <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/60">
+                        <p className="text-xs text-slate-500">Frequency</p>
+                        <p className="font-semibold text-slate-900 mt-0.5">
+                          {selectedPrescription.frequency}
+                        </p>
                       </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Frequency</p>
-                        <p className="font-medium">{selectedPrescription.frequency}</p>
+                      <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/60">
+                        <p className="text-xs text-slate-500">Supply Duration</p>
+                        <p className="font-semibold text-slate-900 mt-0.5">
+                          {selectedPrescription.duration}
+                        </p>
                       </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Duration</p>
-                        <p className="font-medium">{selectedPrescription.duration}</p>
+                      <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/60">
+                        <p className="text-xs text-slate-500">Repeats Remaining</p>
+                        <p className="font-semibold text-slate-900 mt-0.5">
+                          {selectedPrescription.refillsRemaining} /{" "}
+                          {selectedPrescription.refills}
+                        </p>
                       </div>
                     </div>
                   </div>
-                  
-                  <div>
-                    <h3 className="text-md font-medium mb-4 text-gray-700">Prescription Details</h3>
-                    <div className="space-y-4">
-                      <div>
-                        <p className="text-sm text-gray-500">Prescribed Date</p>
-                        <p className="font-medium">{formatDate(selectedPrescription.prescribedDate)}</p>
+
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Dispensing Dates &amp; Pharmacy
+                    </h3>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/60">
+                        <p className="text-xs text-slate-500">Issue Date</p>
+                        <p className="font-semibold text-slate-900 mt-0.5">
+                          {formatDate(selectedPrescription.prescribedDate)}
+                        </p>
                       </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Expiry Date</p>
-                        <p className="font-medium">{formatDate(selectedPrescription.expiryDate)}</p>
+                      <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/60">
+                        <p className="text-xs text-slate-500">Valid Until</p>
+                        <p className="font-semibold text-slate-900 mt-0.5">
+                          {formatDate(selectedPrescription.expiryDate)}
+                        </p>
                       </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Prescribed By</p>
-                        <p className="font-medium">{selectedPrescription.prescribedBy}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Pharmacy</p>
-                        <p className="font-medium">{selectedPrescription.pharmacy}</p>
+                      <div className="col-span-2 p-3 bg-slate-50 rounded-lg border border-slate-200/60">
+                        <p className="text-xs text-slate-500">Nominated Pharmacy</p>
+                        <p className="font-semibold text-slate-900 mt-0.5">
+                          {selectedPrescription.pharmacy}
+                        </p>
                       </div>
                     </div>
                   </div>
                 </div>
-                
-                {/* Refill Information */}
-                <div className="border-t pt-6 mb-6">
-                  <h3 className="text-md font-medium mb-4 text-gray-700">Refill Information</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <p className="text-sm text-gray-500">Total Refills</p>
-                      <p className="text-xl font-medium">{selectedPrescription.refills}</p>
-                    </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <p className="text-sm text-gray-500">Refills Remaining</p>
-                      <p className="text-xl font-medium">{selectedPrescription.refillsRemaining}</p>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Special Instructions */}
-                <div className="border-t pt-6">
-                  <h3 className="text-md font-medium mb-4 text-gray-700">Special Instructions</h3>
-                  <p className="text-gray-600 p-4 bg-yellow-50 rounded-lg border border-yellow-100">
-                    {selectedPrescription.instructions || "No special instructions provided."}
+
+                {/* Instructions */}
+                <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-xl">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-800 mb-1">
+                    Patient Counselling &amp; Label Instructions
+                  </p>
+                  <p className="text-sm text-amber-950">
+                    {selectedPrescription.instructions}
                   </p>
                 </div>
               </div>
-              
-              {/* Action Buttons */}
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <div className="flex flex-wrap gap-4">
-                  <button 
-                    className="flex-1 min-w-[150px] px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center justify-center"
-                    disabled={selectedPrescription.status !== 'Active'}
-                  >
-                    <Pill className="h-4 w-4 mr-2" />
-                    Renew Prescription
-                  </button>
-                  <button 
-                    className="flex-1 min-w-[150px] px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 flex items-center justify-center"
-                    disabled={selectedPrescription.status !== 'Active'}
-                  >
-                    <Edit className="h-4 w-4 mr-2" />
-                    Edit Prescription
-                  </button>
-                  <button 
-                    className="flex-1 min-w-[150px] px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 flex items-center justify-center"
-                  >
-                    <Printer className="h-4 w-4 mr-2" />
-                    Print Prescription
-                  </button>
-                  <button 
-                    className="flex-1 min-w-[150px] px-4 py-2 bg-white border border-gray-300 text-red-600 rounded-md hover:bg-gray-50 flex items-center justify-center"
-                    disabled={selectedPrescription.status !== 'Active'}
-                  >
-                    <X className="h-4 w-4 mr-2" />
-                    Cancel Prescription
-                  </button>
-                </div>
+
+              {/* Actions */}
+              <div className="bg-white rounded-xl border border-slate-200/80 shadow-2xs p-5 flex flex-wrap gap-3">
+                <button
+                  onClick={() => handleRenew(selectedPrescription)}
+                  disabled={selectedPrescription.status !== "Active"}
+                  className="flex-1 min-w-[160px] px-4 py-2.5 bg-[#005EB8] text-white rounded-lg hover:bg-[#004b93] disabled:opacity-40 text-sm font-medium flex items-center justify-center gap-2"
+                >
+                  <Pill className="h-4 w-4" />
+                  Issue Repeat (+1)
+                </button>
+                <button
+                  onClick={() => window.print()}
+                  className="flex-1 min-w-[160px] px-4 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 text-sm font-medium flex items-center justify-center gap-2"
+                >
+                  <Printer className="h-4 w-4" />
+                  Print FP10 Token
+                </button>
+                <button
+                  onClick={() => handleCancelRx(selectedPrescription)}
+                  disabled={selectedPrescription.status !== "Active"}
+                  className="flex-1 min-w-[160px] px-4 py-2.5 bg-white border border-rose-200 text-rose-600 rounded-lg hover:bg-rose-50 disabled:opacity-40 text-sm font-medium flex items-center justify-center gap-2"
+                >
+                  <X className="h-4 w-4" />
+                  Cancel EPS Token
+                </button>
               </div>
             </div>
           ) : showNewPrescription ? (
-            // New Prescription Form
-            <div className="space-y-6">
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h2 className="text-xl font-medium text-gray-800 mb-6">New Prescription</h2>
-                
-                {/* Patient Selection */}
-                <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Patient</label>
-                  <div className="relative">
-                    <input 
-                      type="text" 
-                      placeholder="Search for patient..." 
-                      className="pl-10 pr-4 py-2 w-full border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            <form
+              onSubmit={handleSavePrescription}
+              className="bg-white rounded-xl border border-slate-200/80 shadow-2xs p-6 space-y-6"
+            >
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  Issue New FP10 Prescription
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Transmits electronically to the patient&apos;s nominated UK pharmacy
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Patient Full Name *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={newForm.patientName}
+                    onChange={(e) =>
+                      setNewForm({ ...newForm, patientName: e.target.value })
+                    }
+                    placeholder="e.g., Vibha Jayarajan"
+                    className="w-full border border-slate-200 rounded-lg p-2.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    NHS Number
+                  </label>
+                  <input
+                    type="text"
+                    value={newForm.nhsNumber}
+                    onChange={(e) =>
+                      setNewForm({ ...newForm, nhsNumber: e.target.value })
+                    }
+                    placeholder="e.g., 943 476 5919"
+                    className="w-full border border-slate-200 rounded-lg p-2.5 text-sm font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Medication &amp; Formulation *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={newForm.medication}
+                    onChange={(e) =>
+                      setNewForm({ ...newForm, medication: e.target.value })
+                    }
+                    placeholder="e.g., Omeprazole 20mg Gastro-resistant Capsules"
+                    className="w-full border border-slate-200 rounded-lg p-2.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Dosage
+                  </label>
+                  <input
+                    type="text"
+                    value={newForm.dosage}
+                    onChange={(e) =>
+                      setNewForm({ ...newForm, dosage: e.target.value })
+                    }
+                    placeholder="e.g., 20mg"
+                    className="w-full border border-slate-200 rounded-lg p-2.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Frequency
+                  </label>
+                  <select
+                    value={newForm.frequency}
+                    onChange={(e) =>
+                      setNewForm({ ...newForm, frequency: e.target.value })
+                    }
+                    className="w-full border border-slate-200 rounded-lg p-2.5 text-sm"
+                  >
+                    <option>Once daily</option>
+                    <option>Twice daily</option>
+                    <option>Three times daily</option>
+                    <option>Four times daily</option>
+                    <option>PRN (as required)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Supply Duration
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      value={newForm.durationValue}
+                      onChange={(e) =>
+                        setNewForm({ ...newForm, durationValue: e.target.value })
+                      }
+                      className="w-1/3 border border-slate-200 rounded-lg p-2.5 text-sm"
                     />
-                    <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
+                    <select
+                      value={newForm.durationUnit}
+                      onChange={(e) =>
+                        setNewForm({ ...newForm, durationUnit: e.target.value })
+                      }
+                      className="w-2/3 border border-slate-200 rounded-lg p-2.5 text-sm"
+                    >
+                      <option value="days">Days</option>
+                      <option value="weeks">Weeks</option>
+                      <option value="months">Months</option>
+                    </select>
                   </div>
                 </div>
-                
-                {/* Medication Info */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                  <div>
-                    <h3 className="text-md font-medium mb-4 text-gray-700">Medication Information</h3>
-                    
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Medication</label>
-                        <input 
-                          type="text" 
-                          placeholder="Medication name" 
-                          className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Dosage</label>
-                        <input 
-                          type="text" 
-                          placeholder="e.g., 500mg" 
-                          className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-                        <select className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                          <option value="">Select frequency</option>
-                          <option value="once-daily">Once daily</option>
-                          <option value="twice-daily">Twice daily</option>
-                          <option value="three-times-daily">Three times daily</option>
-                          <option value="four-times-daily">Four times daily</option>
-                          <option value="as-needed">As needed</option>
-                          <option value="other">Other (specify in instructions)</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Duration</label>
-                        <div className="flex space-x-2">
-                          <input 
-                            type="number" 
-                            placeholder="Length" 
-                            className="w-1/3 border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          />
-                          <select className="w-2/3 border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="days">Days</option>
-                            <option value="weeks">Weeks</option>
-                            <option value="months">Months</option>
-                            <option value="ongoing">Ongoing</option>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-md font-medium mb-4 text-gray-700">Prescription Details</h3>
-                    
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
-                        <input 
-                          type="date" 
-                          className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Number of Refills</label>
-                        <input 
-                          type="number" 
-                          placeholder="0" 
-                          className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Pharmacy</label>
-                        <select className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                          <option value="">Select pharmacy</option>
-                          <option value="central">Central Pharmacy</option>
-                          <option value="medicare">MediCare Pharmacy</option>
-                          <option value="healthplus">HealthPlus Pharmacy</option>
-                          <option value="other">Other (patient&apos;s choice)</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Repeat Issues Authorised
+                  </label>
+                  <input
+                    type="number"
+                    value={newForm.refills}
+                    onChange={(e) =>
+                      setNewForm({ ...newForm, refills: e.target.value })
+                    }
+                    className="w-full border border-slate-200 rounded-lg p-2.5 text-sm"
+                  />
                 </div>
-                
-                {/* Special Instructions */}
-                <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Special Instructions</label>
-                  <textarea 
-                    rows={4} 
-                    placeholder="Enter any special instructions or notes for the patient..."
-                    className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  ></textarea>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Nominated Pharmacy
+                  </label>
+                  <select
+                    value={newForm.pharmacy}
+                    onChange={(e) =>
+                      setNewForm({ ...newForm, pharmacy: e.target.value })
+                    }
+                    className="w-full border border-slate-200 rounded-lg p-2.5 text-sm"
+                  >
+                    <option>Boots Pharmacy, Kensington</option>
+                    <option>LloydsDirect EPS</option>
+                    <option>Day Lewis Pharmacy, Marylebone</option>
+                    <option>Superdrug Pharmacy, Oxford Street</option>
+                    <option>Other (patient&apos;s nominated dispenser)</option>
+                  </select>
                 </div>
               </div>
-              
-              {/* Action Buttons */}
-              <div className="flex space-x-4">
-                <button 
-                  onClick={handleBack}
-                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50"
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Clinical Instructions
+                </label>
+                <textarea
+                  rows={3}
+                  value={newForm.instructions}
+                  onChange={(e) =>
+                    setNewForm({ ...newForm, instructions: e.target.value })
+                  }
+                  placeholder="Enter label directions and patient counselling notes..."
+                  className="w-full border border-slate-200 rounded-lg p-3 text-sm"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowNewPrescription(false)}
+                  className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
-                <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center justify-center">
-                  <Check className="h-4 w-4 mr-2" />
-                  Save Prescription
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-[#005EB8] text-white rounded-lg text-sm font-medium hover:bg-[#004b93] flex items-center gap-2"
+                >
+                  <Check className="h-4 w-4" />
+                  Sign &amp; Transmit EPS
                 </button>
               </div>
-            </div>
+            </form>
           ) : (
-            // Prescription List View
-            <>
-              <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 space-y-4 md:space-y-0">
-                {/* Tab Controls */}
-                <div className="flex">
-                  <button 
-                    onClick={() => setActiveTab('current')}
-                    className={`px-4 py-2 rounded-l-md text-sm font-medium ${
-                      activeTab === 'current' 
-                        ? 'bg-blue-600 text-white' 
-                        : 'bg-white text-gray-700 border-y border-l hover:bg-gray-50'
+            <div className="space-y-5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="inline-flex p-1 bg-slate-200/70 rounded-lg">
+                  <button
+                    onClick={() => setActiveTab("current")}
+                    className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${
+                      activeTab === "current"
+                        ? "bg-white text-[#005EB8] shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    Current Prescriptions
+                    Active Prescriptions ({prescriptions.current.length})
                   </button>
-                  <button 
-                    onClick={() => setActiveTab('past')}
-                    className={`px-4 py-2 rounded-r-md text-sm font-medium ${
-                      activeTab === 'past' 
-                        ? 'bg-blue-600 text-white' 
-                        : 'bg-white text-gray-700 border hover:bg-gray-50'
+                  <button
+                    onClick={() => setActiveTab("past")}
+                    className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${
+                      activeTab === "past"
+                        ? "bg-white text-[#005EB8] shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    Past Prescriptions
+                    Past &amp; Expired ({prescriptions.past.length})
                   </button>
                 </div>
 
-                {/* Search and New Prescription */}
-                <div className="flex space-x-4">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="relative flex-1 sm:w-64">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <input
                       type="text"
-                      placeholder="Search prescriptions..."
-                      className="pl-10 pr-4 py-2 border rounded-lg w-64 focus:outline-none focus:ring-2"
+                      placeholder="Search patient, drug, NHS no..."
+                      className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#005EB8]/20 focus:border-[#005EB8]"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
                   </div>
-                  <button 
-                    onClick={handleNewPrescription}
-                    className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  <button
+                    onClick={() => setShowNewPrescription(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#005EB8] text-white text-sm font-medium rounded-lg hover:bg-[#004b93] shadow-xs"
                   >
-                    <Plus className="h-5 w-5 mr-2" />
+                    <Plus className="h-4 w-4" />
                     New Prescription
                   </button>
                 </div>
               </div>
 
-              {/* Prescription List */}
-              <div className="bg-white rounded-lg shadow-sm">
+              <div className="bg-white rounded-xl border border-slate-200/80 shadow-2xs overflow-hidden">
                 <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
+                  <table className="min-w-full divide-y divide-slate-200">
+                    <thead className="bg-slate-50/80">
                       <tr>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-6 py-3.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                           Patient
                         </th>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                          Medication
+                        <th className="px-6 py-3.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                          Medication &amp; Regimen
                         </th>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                          Prescribed
+                        <th className="px-6 py-3.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                          Issued
                         </th>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-6 py-3.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                           Status
                         </th>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                          Actions
+                        <th className="px-6 py-3.5 text-right text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                          EPS Token
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody className="divide-y divide-slate-100 bg-white">
                       {filteredPrescriptions[activeTab].length > 0 ? (
                         filteredPrescriptions[activeTab].map((prescription) => (
-                          <tr 
-                            key={prescription.id} 
-                            className="hover:bg-blue-50 cursor-pointer"
-                            onClick={() => handleSelectPrescription(prescription)}
+                          <tr
+                            key={prescription.id}
+                            className="hover:bg-sky-50/50 cursor-pointer transition-colors"
+                            onClick={() => setSelectedPrescription(prescription)}
                           >
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="flex items-center">
-                                <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-800 font-medium">
-                                  {prescription.patientName.split(' ').map(n => n[0]).join('')}
+                              <div className="flex items-center gap-3">
+                                <div className="h-9 w-9 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-[#005EB8] font-semibold text-xs">
+                                  {prescription.patientName
+                                    .split(" ")
+                                    .map((n) => n[0])
+                                    .join("")}
                                 </div>
-                                <div className="ml-4">
-                                  <div className="text-sm font-medium text-gray-900">{prescription.patientName}</div>
-                                  <div className="text-sm text-gray-500">ID: {prescription.patientId}</div>
+                                <div>
+                                  <div className="text-sm font-semibold text-slate-900">
+                                    {prescription.patientName}
+                                  </div>
+                                  <div className="text-xs font-mono text-slate-500">
+                                    NHS {prescription.nhsNumber}
+                                  </div>
                                 </div>
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm font-medium text-gray-900">{prescription.medication}</div>
-                              <div className="text-sm text-gray-500">{prescription.dosage}, {prescription.frequency}</div>
+                              <div className="text-sm font-medium text-slate-900">
+                                {prescription.medication}
+                              </div>
+                              <div className="text-xs text-slate-500">
+                                {prescription.dosage} · {prescription.frequency}
+                              </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">{formatDate(prescription.prescribedDate)}</div>
-                              <div className="text-sm text-gray-500">By: {prescription.prescribedBy}</div>
+                              <div className="text-sm text-slate-800">
+                                {formatDate(prescription.prescribedDate)}
+                              </div>
+                              <div className="text-xs text-slate-500">
+                                {prescription.prescribedBy}
+                              </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                                prescription.status === 'Active' 
-                                  ? 'bg-green-100 text-green-800' 
-                                  : prescription.status === 'Expired'
-                                    ? 'bg-red-100 text-red-800'
-                                    : 'bg-gray-100 text-gray-800'
-                              }`}>
-                                {prescription.status}
-                              </span>
+                              {statusPill(prescription.status)}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                              <button 
-                                className="text-blue-600 hover:text-blue-900 mr-3"
+                            <td className="px-6 py-4 whitespace-nowrap text-right">
+                              <button
+                                className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#005EB8] bg-sky-50 hover:bg-sky-100"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleSelectPrescription(prescription);
+                                  setSelectedPrescription(prescription);
                                 }}
                               >
-                                View
+                                Inspect
                               </button>
                             </td>
                           </tr>
                         ))
                       ) : (
                         <tr>
-                          <td colSpan={5} className="px-6 py-10 text-center text-gray-500">
-                            {searchQuery 
-                              ? `No prescriptions found matching "${searchQuery}"`
-                              : `No ${activeTab} prescriptions found`
-                            }
+                          <td
+                            colSpan={5}
+                            className="px-6 py-12 text-center text-sm text-slate-500"
+                          >
+                            {searchQuery
+                              ? `No prescriptions matching "${searchQuery}"`
+                              : `No ${activeTab} prescriptions found`}
                           </td>
                         </tr>
                       )}
@@ -586,7 +754,7 @@ const PrescriptionPage = () => {
                   </table>
                 </div>
               </div>
-            </>
+            </div>
           )}
         </div>
       </div>

@@ -1,55 +1,58 @@
 {
   "pages": {
     "/_not-found/page": [
-      "static/chunks/webpack-c23f2069c2e0d161.js",
-      "static/chunks/4bd1b696-1e56c002afa4e610.js",
-      "static/chunks/684-ff3fa60a4eeaaf5e.js",
-      "static/chunks/main-app-d486953e0506c6bd.js",
-      "static/chunks/app/_not-found/page-7218fae578e9d1ce.js"
+      "static/chunks/webpack-612721ac10a64c3a.js",
+      "static/chunks/4bd1b696-cac90310dc3f2394.js",
+      "static/chunks/684-47d3f1fcce06edba.js",
+      "static/chunks/main-app-0929ba4aebe93d83.js",
+      "static/chunks/app/_not-found/page-a2e3dcfefcbab444.js"
     ],
     "/layout": [
-      "static/chunks/webpack-c23f2069c2e0d161.js",
-      "static/chunks/4bd1b696-1e56c002afa4e610.js",
-      "static/chunks/684-ff3fa60a4eeaaf5e.js",
-      "static/chunks/main-app-d486953e0506c6bd.js",
-      "static/css/ea7194e9c6e78903.css",
-      "static/chunks/111-874a3f2c2d8999ed.js",
-      "static/chunks/app/layout-4f41dc23c26c030c.js"
+      "static/chunks/webpack-612721ac10a64c3a.js",
+      "static/chunks/4bd1b696-cac90310dc3f2394.js",
+      "static/chunks/684-47d3f1fcce06edba.js",
+      "static/chunks/main-app-0929ba4aebe93d83.js",
+      "static/css/9eefe7e318d3adad.css",
+      "static/chunks/95-347c5604f1b56b50.js",
+      "static/chunks/730-dce6c0b8645c89ee.js",
+      "static/chunks/app/layout-d519555ac554badd.js"
     ],
     "/appointments/page": [
-      "static/chunks/webpack-c23f2069c2e0d161.js",
-      "static/chunks/4bd1b696-1e56c002afa4e610.js",
-      "static/chunks/684-ff3fa60a4eeaaf5e.js",
-      "static/chunks/main-app-d486953e0506c6bd.js",
-      "static/chunks/app/appointments/page-99adbfe37e8d905a.js"
-    ],
-    "/patients/page": [
-      "static/chunks/webpack-c23f2069c2e0d161.js",
-      "static/chunks/4bd1b696-1e56c002afa4e610.js",
-      "static/chunks/684-ff3fa60a4eeaaf5e.js",
-      "static/chunks/main-app-d486953e0506c6bd.js",
-      "static/chunks/app/patients/page-2417fb4584d5d370.js"
-    ],
-    "/prescription/page": [
-      "static/chunks/webpack-c23f2069c2e0d161.js",
-      "static/chunks/4bd1b696-1e56c002afa4e610.js",
-      "static/chunks/684-ff3fa60a4eeaaf5e.js",
-      "static/chunks/main-app-d486953e0506c6bd.js",
-      "static/chunks/app/prescription/page-eb632078349e7730.js"
+      "static/chunks/webpack-612721ac10a64c3a.js",
+      "static/chunks/4bd1b696-cac90310dc3f2394.js",
+      "static/chunks/684-47d3f1fcce06edba.js",
+      "static/chunks/main-app-0929ba4aebe93d83.js",
+      "static/chunks/app/appointments/page-baf0207008b03bc1.js"
     ],
     "/page": [
-      "static/chunks/webpack-c23f2069c2e0d161.js",
-      "static/chunks/4bd1b696-1e56c002afa4e610.js",
-      "static/chunks/684-ff3fa60a4eeaaf5e.js",
-      "static/chunks/main-app-d486953e0506c6bd.js",
-      "static/chunks/app/page-ab519b851dd2fa2e.js"
+      "static/chunks/webpack-612721ac10a64c3a.js",
+      "static/chunks/4bd1b696-cac90310dc3f2394.js",
+      "static/chunks/684-47d3f1fcce06edba.js",
+      "static/chunks/main-app-0929ba4aebe93d83.js",
+      "static/chunks/95-347c5604f1b56b50.js",
+      "static/chunks/12-06c60756111f7817.js",
+      "static/chunks/app/page-662694cf9dfbf657.js"
+    ],
+    "/prescription/page": [
+      "static/chunks/webpack-612721ac10a64c3a.js",
+      "static/chunks/4bd1b696-cac90310dc3f2394.js",
+      "static/chunks/684-47d3f1fcce06edba.js",
+      "static/chunks/main-app-0929ba4aebe93d83.js",
+      "static/chunks/app/prescription/page-90b506d566e17e2e.js"
+    ],
+    "/patients/page": [
+      "static/chunks/webpack-612721ac10a64c3a.js",
+      "static/chunks/4bd1b696-cac90310dc3f2394.js",
+      "static/chunks/684-47d3f1fcce06edba.js",
+      "static/chunks/main-app-0929ba4aebe93d83.js",
+      "static/chunks/app/patients/page-64d9c7b25dfc75e4.js"
     ],
     "/scan/page": [
-      "static/chunks/webpack-c23f2069c2e0d161.js",
-      "static/chunks/4bd1b696-1e56c002afa4e610.js",
-      "static/chunks/684-ff3fa60a4eeaaf5e.js",
-      "static/chunks/main-app-d486953e0506c6bd.js",
-      "static/chunks/app/scan/page-3f4e722f94d2c3ec.js"
+      "static/chunks/webpack-612721ac10a64c3a.js",
+      "static/chunks/4bd1b696-cac90310dc3f2394.js",
+      "static/chunks/684-47d3f1fcce06edba.js",
+      "static/chunks/main-app-0929ba4aebe93d83.js",
+      "static/chunks/app/scan/page-1e8e37ee8e75652f.js"
     ]
   }
 }

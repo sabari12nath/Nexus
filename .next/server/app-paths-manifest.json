@@ -1,9 +1,9 @@
 {
-  "/_not-found/page": "app/_not-found/page.js",
   "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/_not-found/page": "app/_not-found/page.js",
   "/appointments/page": "app/appointments/page.js",
-  "/patients/page": "app/patients/page.js",
-  "/prescription/page": "app/prescription/page.js",
   "/page": "app/page.js",
+  "/prescription/page": "app/prescription/page.js",
+  "/patients/page": "app/patients/page.js",
   "/scan/page": "app/scan/page.js"
 }

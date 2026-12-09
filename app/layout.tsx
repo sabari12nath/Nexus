@@ -2,17 +2,15 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import React from "react";
 import "./globals.css";
-import Sidebar from "../components/ui/sidebar";
-import { SidebarItem } from "../components/ui/sidebar";
+import Sidebar, { SidebarItem } from "../components/ui/sidebar";
 import {
   LayoutDashboard,
   Users,
   Calendar,
   ScanLine,
-  FileText
+  FileText,
 } from "lucide-react";
 import { AuthProvider } from "../contexts/AuthContext";
-// import Header from "../components/ui/header";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,8 +23,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Health Clinic Dashboard",
-  description: "Medical clinic administration system",
+  title: "Nexus Clinical | UK Practice Management",
+  description: "UK Medical Clinic & Consultant Administration System",
 };
 
 export default function RootLayout({
@@ -35,48 +33,43 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en-GB">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 flex h-screen`}
+        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-slate-50 text-slate-900 flex h-screen overflow-hidden`}
       >
         <AuthProvider>
           <div className="flex w-full h-full">
             <Sidebar>
               <SidebarItem
-                icon={<LayoutDashboard size={20} />}
+                icon={<LayoutDashboard className="h-[18px] w-[18px]" />}
                 text="Overview"
                 href="/"
               />
               <SidebarItem
-                icon={<Users size={20} />}
+                icon={<Users className="h-[18px] w-[18px]" />}
                 text="Patients"
                 href="/patients"
               />
               <SidebarItem
-                icon={<Calendar size={20} />}
+                icon={<Calendar className="h-[18px] w-[18px]" />}
                 text="Appointments"
                 href="/appointments"
+                alert
               />
-              
               <SidebarItem
-                icon={<ScanLine size={20} />}
+                icon={<FileText className="h-[18px] w-[18px]" />}
+                text="Prescription"
+                href="/prescription"
+              />
+              <SidebarItem
+                icon={<ScanLine className="h-[18px] w-[18px]" />}
                 text="Scan"
                 href="/scan"
               />
-              <div className="mt-auto">
-                <SidebarItem
-                icon={<FileText size={20} />}
-                text="Prescription"
-                href="/prescription"
-                />
-              </div>
             </Sidebar>
 
-            <main className="flex-1 flex flex-col overflow-hidden">
-              {/* <Header /> */}
-              <div className="flex-1 overflow-auto">
-                {children}
-              </div>
+            <main className="flex-1 flex flex-col min-w-0 overflow-hidden pt-14 lg:pt-0">
+              <div className="flex-1 overflow-auto">{children}</div>
             </main>
           </div>
         </AuthProvider>
