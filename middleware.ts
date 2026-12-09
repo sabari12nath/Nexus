@@ -11,9 +11,10 @@ export default function middleware(request: NextRequest) {
   // Check if the path is public
   const isPublicPath = publicPaths.some(publicPath => path.startsWith(publicPath));
   
-  // Get the session cookie
-  const appwriteSession = request.cookies.get('a_session_');
-  const isAuthenticated = !!appwriteSession;
+  // Get the session cookie (Appwrite names cookies `a_session_<projectId>`)
+  const isAuthenticated = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith('a_session_') && Boolean(cookie.value));
   
   // Redirect logic
   if (!isAuthenticated && !isPublicPath) {

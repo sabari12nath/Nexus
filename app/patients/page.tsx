@@ -3,31 +3,31 @@
 'use client'
 import React, { useState } from 'react';
 import { Search, Filter, Plus, User, Phone, Mail, Calendar, Clock, FileText, Activity, 
-         Heart, MoreHorizontal,  ArrowLeft,  Edit, MessageSquare, Pill, 
-         AlertCircle, X,  Download } from 'lucide-react';
+         Heart, MoreHorizontal, ArrowLeft, Edit, MessageSquare, Pill, 
+         AlertCircle, X, Download } from 'lucide-react';
+
+interface Patient {
+  id: number;
+  name: string;
+  age: number;
+  gender: string;
+  phone: string;
+  email: string;
+  address: string;
+  lastVisit: string;
+  nextAppointment: string;
+  bloodType: string;
+  status: string;
+  conditions: string[];
+  allergies: string[];
+  medications: { name: string; dosage: string; prescribed: string }[];
+  visits: { date: string; reason: string; doctor: string }[];
+  vitals: { height: string; weight: string; bmi: string; bp: string; heartRate: string; temperature: string };
+  notes: { date: string; content: string; author: string }[];
+  documents: { id: number; name: string; date: string; type: string; size: string }[];
+}
 
 const PatientsPage = () => {
-  interface Patient {
-    id: number;
-    name: string;
-    age: number;
-    gender: string;
-    phone: string;
-    email: string;
-    address: string;
-    lastVisit: string;
-    nextAppointment: string;
-    bloodType: string;
-    status: string;
-    conditions: string[];
-    allergies: string[];
-    medications: { name: string; dosage: string; prescribed: string }[];
-    visits: { date: string; reason: string; doctor: string }[];
-    vitals: { height: string; weight: string; bmi: string; bp: string; heartRate: string; temperature: string };
-    notes: { date: string; content: string; author: string }[];
-    documents: { id: number; name: string; date: string; type: string; size: string }[];
-  }
-
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
@@ -35,9 +35,12 @@ const PatientsPage = () => {
   const [showAddNoteModal, setShowAddNoteModal] = useState(false);
   const [showAddMedicationModal, setShowAddMedicationModal] = useState(false);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [newNoteText, setNewNoteText] = useState('');
+  const [newMedicationName, setNewMedicationName] = useState('');
+  const [newMedicationDosage, setNewMedicationDosage] = useState('');
   
   // Mock patients data
-  const patients = [
+  const [patients, setPatients] = useState<Patient[]>([
     {
       id: 1,
       name: "Vibha Jayarajan",
@@ -271,7 +274,7 @@ const PatientsPage = () => {
         { id: 2, name: "Sleep Evaluation", date: "March 10, 2025", type: "Document", size: "1.4 MB" }
       ]
     }
-  ];
+  ]);
 
   // Filter patients based on search query
   const filteredPatients = patients.filter(patient => 
@@ -281,7 +284,7 @@ const PatientsPage = () => {
   );
   
   // Function to handle patient selection
-  const handlePatientSelect = (patient: React.SetStateAction<null>) => {
+  const handlePatientSelect = (patient: Patient) => {
     setSelectedPatient(patient);
     setActiveTab('overview');
   };
@@ -296,38 +299,42 @@ const PatientsPage = () => {
     if (selectedPatient && noteText.trim()) {
       const newNote = {
         date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
-        content: noteText,
+        content: noteText.trim(),
         author: "You"
       };
       
       // In a real app, this would update the backend
-      const updatedPatient = {
-        ...(selectedPatient || {}),
+      const updatedPatient: Patient = {
+        ...selectedPatient,
         notes: [newNote, ...(selectedPatient.notes || [])]
       };
       
-
+      setPatients((prev) => prev.map((p) => (p.id === updatedPatient.id ? updatedPatient : p)));
       setSelectedPatient(updatedPatient);
+      setNewNoteText('');
       setShowAddNoteModal(false);
     }
   };
 
   // Function to handle adding a new medication
-  const handleAddMedication = (medication: { name: any; dosage: any; }) => {
-    if (selectedPatient && medication.name && medication.dosage) {
+  const handleAddMedication = (medication: { name: string; dosage: string }) => {
+    if (selectedPatient && medication.name.trim() && medication.dosage.trim()) {
       const newMedication = {
-        name: medication.name,
-        dosage: medication.dosage,
+        name: medication.name.trim(),
+        dosage: medication.dosage.trim(),
         prescribed: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
       };
       
       // In a real app, this would update the backend
-      const updatedPatient = {
+      const updatedPatient: Patient = {
         ...selectedPatient,
         medications: [newMedication, ...(selectedPatient.medications || [])]
       };
       
+      setPatients((prev) => prev.map((p) => (p.id === updatedPatient.id ? updatedPatient : p)));
       setSelectedPatient(updatedPatient);
+      setNewMedicationName('');
+      setNewMedicationDosage('');
       setShowAddMedicationModal(false);
     }
   };
@@ -459,8 +466,8 @@ const PatientsPage = () => {
                         ))
                       ) : (
                         <tr>
-                          <td colSpan="6" className="px-6 py-10 text-center text-gray-500">
-                            No patients found matching "{searchQuery}". Try a different search term.
+                          <td colSpan={6} className="px-6 py-10 text-center text-gray-500">
+                            No patients found matching &quot;{searchQuery}&quot;. Try a different search term.
                           </td>
                         </tr>
                       )}
@@ -484,7 +491,7 @@ const PatientsPage = () => {
               </button>
               <div className="flex items-center">
                 <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-800 font-bold text-lg mr-4">
-                  {selectedPatient.name.split(' ').map((n: any[]) => n[0]).join('')}
+                  {selectedPatient.name.split(' ').map((n) => n[0]).join('')}
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold">{selectedPatient.name}</h1>
@@ -637,7 +644,7 @@ const PatientsPage = () => {
                         
                         <h4 className="font-medium text-gray-700 mb-2">Conditions</h4>
                         <div className="flex flex-wrap gap-2 mb-4">
-                          {selectedPatient.conditions.map((condition: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined, idx: React.Key | null | undefined) => (
+                          {selectedPatient.conditions.map((condition, idx) => (
                             <span key={idx} className="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-sm">
                               {condition}
                             </span>
@@ -647,7 +654,7 @@ const PatientsPage = () => {
                         <h4 className="font-medium text-gray-700 mb-2">Allergies</h4>
                         <div className="flex flex-wrap gap-2">
                           {selectedPatient.allergies.length > 0 ? (
-                            selectedPatient.allergies.map((allergy: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined, idx: React.Key | null | undefined) => (
+                            selectedPatient.allergies.map((allergy, idx) => (
                               <span key={idx} className="px-3 py-1 rounded-full bg-red-100 text-red-800 text-sm">
                                 {allergy}
                               </span>
@@ -725,7 +732,7 @@ const PatientsPage = () => {
                           </button>
                         </div>
                         <div className="space-y-3">
-                          {selectedPatient.medications.map((medication: { name: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; dosage: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; prescribed: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; }, idx: React.Key | null | undefined) => (
+                          {selectedPatient.medications.map((medication, idx) => (
                             <div key={idx} className="flex items-start p-4 border rounded-md">
                               <Pill className="h-5 w-5 text-blue-500 mt-0.5 mr-3" />
                               <div className="flex-1">
@@ -755,7 +762,7 @@ const PatientsPage = () => {
                           <button className="text-sm text-blue-600 font-medium">View All</button>
                         </div>
                         <div className="space-y-4">
-                          {selectedPatient.visits.slice(0, 3).map((visit: { date: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; reason: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; doctor: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; }, idx: React.Key | null | undefined) => (
+                          {selectedPatient.visits.slice(0, 3).map((visit, idx) => (
                             <div key={idx} className="p-4 border rounded-lg">
                               <div className="flex justify-between items-start mb-2">
                                 <div className="flex items-center">
@@ -794,7 +801,7 @@ const PatientsPage = () => {
                           </button>
                         </div>
                         <div className="space-y-4">
-                          {selectedPatient.notes && selectedPatient.notes.slice(0, 2).map((note: { date: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; author: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; content: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; }, idx: React.Key | null | undefined) => (
+                          {selectedPatient.notes && selectedPatient.notes.slice(0, 2).map((note, idx) => (
                             <div key={idx} className="p-4 border rounded-lg">
                               <div className="flex justify-between items-start mb-2">
                                 <span className="text-sm text-gray-500">{note.date} by {note.author}</span>
@@ -891,7 +898,7 @@ const PatientsPage = () => {
                           </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                          {selectedPatient.visits.map((visit: { date: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; reason: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; doctor: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; }, idx: React.Key | null | undefined) => (
+                          {selectedPatient.visits.map((visit, idx) => (
                             <tr key={idx}>
                               <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                 {visit.date}
@@ -957,7 +964,7 @@ const PatientsPage = () => {
                             </tr>
                           </thead>
                           <tbody className="bg-white divide-y divide-gray-200">
-                            {selectedPatient.medications.map((medication: { name: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; dosage: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; prescribed: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; }, idx: React.Key | null | undefined) => (
+                            {selectedPatient.medications.map((medication, idx) => (
                               <tr key={idx}>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                   {medication.name}
@@ -1039,7 +1046,7 @@ const PatientsPage = () => {
                   <h4 className="text-md font-medium mb-4 text-gray-700">Recent Documents</h4>
                   {selectedPatient.documents && selectedPatient.documents.length > 0 ? (
                     <div className="space-y-4">
-                      {selectedPatient.documents.map((document: { name: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; date: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; type: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; size: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; }, idx: React.Key | null | undefined) => (
+                      {selectedPatient.documents.map((document, idx) => (
                         <div key={idx} className="p-4 border rounded-lg">
                           <div className="flex items-start">
                             <FileText className="h-8 w-8 text-blue-500 mr-3" />
@@ -1094,7 +1101,7 @@ const PatientsPage = () => {
 
                   <div className="space-y-6">
                     {selectedPatient.notes && selectedPatient.notes.length > 0 ? (
-                      selectedPatient.notes.map((note: { date: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; author: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; content: string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined> | null | undefined; }, idx: React.Key | null | undefined) => (
+                      selectedPatient.notes.map((note, idx) => (
                         <div key={idx} className="border rounded-md p-4">
                           <div className="flex justify-between items-start mb-3">
                             <div>
@@ -1235,7 +1242,7 @@ const PatientsPage = () => {
       )}
 
       {/* Add Note Modal */}
-      {showAddNoteModal && (
+      {showAddNoteModal && selectedPatient && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-10 flex items-center justify-center">
           <div className="bg-white rounded-lg shadow-lg w-full max-w-lg animate-fade-in">
             <div className="p-4 border-b flex justify-between items-center">
@@ -1252,7 +1259,7 @@ const PatientsPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Patient</label>
                 <div className="flex items-center p-2 border rounded-md bg-gray-50">
                   <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-800 font-medium mr-2">
-                    {selectedPatient.name.split(' ').map((n: any[]) => n[0]).join('')}
+                    {selectedPatient.name.split(' ').map((n) => n[0]).join('')}
                   </div>
                   <div>
                     <p className="font-medium">{selectedPatient.name}</p>
@@ -1265,7 +1272,9 @@ const PatientsPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Note</label>
                 <textarea 
                   id="clinical-note"
-                  rows="8"
+                  rows={8}
+                  value={newNoteText}
+                  onChange={(e) => setNewNoteText(e.target.value)}
                   className="w-full border rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Enter clinical notes here..."
                 ></textarea>
@@ -1279,10 +1288,7 @@ const PatientsPage = () => {
                   Cancel
                 </button>
                 <button 
-                  onClick={() => {
-                    const noteText = document.getElementById('clinical-note').value;
-                    handleAddNote(noteText);
-                  }}
+                  onClick={() => handleAddNote(newNoteText)}
                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                 >
                   Save Note
@@ -1294,7 +1300,7 @@ const PatientsPage = () => {
       )}
 
       {/* Add Medication Modal */}
-      {showAddMedicationModal && (
+      {showAddMedicationModal && selectedPatient && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-10 flex items-center justify-center">
           <div className="bg-white rounded-lg shadow-lg w-full max-w-lg animate-fade-in">
             <div className="p-4 border-b flex justify-between items-center">
@@ -1311,7 +1317,7 @@ const PatientsPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Patient</label>
                 <div className="flex items-center p-2 border rounded-md bg-gray-50">
                   <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-800 font-medium mr-2">
-                    {selectedPatient.name.split(' ').map((n: any[]) => n[0]).join('')}
+                    {selectedPatient.name.split(' ').map((n) => n[0]).join('')}
                   </div>
                   <div>
                     <p className="font-medium">{selectedPatient.name}</p>
@@ -1327,6 +1333,8 @@ const PatientsPage = () => {
                 <input 
                   type="text" 
                   id="medication-name"
+                  value={newMedicationName}
+                  onChange={(e) => setNewMedicationName(e.target.value)}
                   className="w-full border rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500"
                   placeholder="e.g., Amoxicillin"
                 />
@@ -1339,6 +1347,8 @@ const PatientsPage = () => {
                 <input 
                   type="text" 
                   id="medication-dosage"
+                  value={newMedicationDosage}
+                  onChange={(e) => setNewMedicationDosage(e.target.value)}
                   className="w-full border rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500"
                   placeholder="e.g., 500mg twice daily"
                 />
@@ -1385,13 +1395,10 @@ const PatientsPage = () => {
                   Cancel
                 </button>
                 <button 
-                  onClick={() => {
-                    const medication = {
-                      name: document.getElementById('medication-name').value,
-                      dosage: document.getElementById('medication-dosage').value
-                    };
-                    handleAddMedication(medication);
-                  }}
+                  onClick={() => handleAddMedication({
+                    name: newMedicationName,
+                    dosage: newMedicationDosage
+                  })}
                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                 >
                   Prescribe
@@ -1403,7 +1410,7 @@ const PatientsPage = () => {
       )}
 
       {/* Schedule Modal */}
-      {showScheduleModal && (
+      {showScheduleModal && selectedPatient && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-10 flex items-center justify-center">
           <div className="bg-white rounded-lg shadow-lg w-full max-w-lg animate-fade-in">
             <div className="p-4 border-b flex justify-between items-center">
@@ -1420,7 +1427,7 @@ const PatientsPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Patient</label>
                 <div className="flex items-center p-2 border rounded-md bg-gray-50">
                   <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-800 font-medium mr-2">
-                    {selectedPatient.name.split(' ').map((n: any[]) => n[0]).join('')}
+                    {selectedPatient.name.split(' ').map((n) => n[0]).join('')}
                   </div>
                   <div>
                     <p className="font-medium">{selectedPatient.name}</p>
@@ -1468,9 +1475,9 @@ const PatientsPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Duration
                 </label>
-                <select className="w-full border rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500">
+                <select defaultValue="30 minutes" className="w-full border rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500">
                   <option>15 minutes</option>
-                  <option selected>30 minutes</option>
+                  <option>30 minutes</option>
                   <option>45 minutes</option>
                   <option>1 hour</option>
                 </select>
@@ -1496,7 +1503,7 @@ const PatientsPage = () => {
                   Notes
                 </label>
                 <textarea 
-                  rows="2"
+                  rows={2}
                   className="w-full border rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500"
                   placeholder="Add any notes about the appointment"
                 ></textarea>

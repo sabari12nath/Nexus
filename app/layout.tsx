@@ -46,38 +46,28 @@ export default function RootLayout({
                 icon={<LayoutDashboard size={20} />}
                 text="Overview"
                 href="/"
-                active={true}
-                alert={undefined}
               />
               <SidebarItem
                 icon={<Users size={20} />}
                 text="Patients"
                 href="/patients"
-                active={false}
-                alert={undefined}
               />
               <SidebarItem
                 icon={<Calendar size={20} />}
                 text="Appointments"
                 href="/appointments"
-                active={false}
-                alert={undefined}
               />
               
               <SidebarItem
                 icon={<ScanLine size={20} />}
                 text="Scan"
                 href="/scan"
-                active={false}
-                alert={undefined}
               />
               <div className="mt-auto">
                 <SidebarItem
                 icon={<FileText size={20} />}
                 text="Prescription"
                 href="/prescription"
-                active={false}
-                alert={undefined}
                 />
               </div>
             </Sidebar>

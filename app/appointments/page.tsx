@@ -172,17 +172,25 @@ const AppointmentPage = () => {
   const generateTimeSlots = () => {
     const slots = [];
     for (let hour = 8; hour < 17; hour++) {
-      slots.push(`${hour}:00`);
-      slots.push(`${hour}:30`);
+      const paddedHour = String(hour).padStart(2, '0');
+      slots.push(`${paddedHour}:00`);
+      slots.push(`${paddedHour}:30`);
     }
     return slots;
   };
 
   const timeSlots = generateTimeSlots();
 
-  // Filter appointments for the selected date
+  // Filter appointments for the selected time slot (including sub-slot times like :20)
   const getAppointmentsForTimeSlot = (timeSlot: string) => {
-    return appointments.filter(apt => apt.time === timeSlot);
+    const [slotHour, slotMinute] = timeSlot.split(':').map(Number);
+    const slotStart = slotHour * 60 + slotMinute;
+    const slotEnd = slotStart + 30;
+    return appointments.filter((apt) => {
+      const [aptHour, aptMinute] = apt.time.split(':').map(Number);
+      const aptStart = aptHour * 60 + aptMinute;
+      return aptStart >= slotStart && aptStart < slotEnd;
+    });
   };
 
   // Function to format date

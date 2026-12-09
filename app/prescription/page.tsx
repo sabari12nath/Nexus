@@ -1,8 +1,8 @@
 'use client'
 import React, { useState } from 'react';
 import { 
-  ArrowLeft, User, Search, Plus, FileText, Calendar, Clock, Pill, 
-  Edit, Trash2, ChevronDown, ChevronUp, Check, X, Download, Printer
+  ArrowLeft, User, Search, Plus, Pill, 
+  Edit, Check, X, Printer
 } from 'lucide-react';
 
 interface Prescription {
@@ -30,7 +30,7 @@ const PrescriptionPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   // Mock prescription data
-  const prescriptions = {
+  const prescriptions: { current: Prescription[]; past: Prescription[] } = {
     current: [
       {
         id: 'P-1001',
@@ -416,7 +416,7 @@ const PrescriptionPage = () => {
                           <option value="central">Central Pharmacy</option>
                           <option value="medicare">MediCare Pharmacy</option>
                           <option value="healthplus">HealthPlus Pharmacy</option>
-                          <option value="other">Other (patient's choice)</option>
+                          <option value="other">Other (patient&apos;s choice)</option>
                         </select>
                       </div>
                     </div>
@@ -427,7 +427,7 @@ const PrescriptionPage = () => {
                 <div className="mb-6">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Special Instructions</label>
                   <textarea 
-                    rows="4" 
+                    rows={4} 
                     placeholder="Enter any special instructions or notes for the patient..."
                     className="w-full border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   ></textarea>
@@ -574,7 +574,7 @@ const PrescriptionPage = () => {
                         ))
                       ) : (
                         <tr>
-                          <td colSpan="5" className="px-6 py-10 text-center text-gray-500">
+                          <td colSpan={5} className="px-6 py-10 text-center text-gray-500">
                             {searchQuery 
                               ? `No prescriptions found matching "${searchQuery}"`
                               : `No ${activeTab} prescriptions found`
