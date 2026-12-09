@@ -16,21 +16,46 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const DEMO_USER: Models.User<Models.Preferences> = {
+  $id: 'demo-doctor-1',
+  $createdAt: '2025-01-01T00:00:00.000Z',
+  $updatedAt: '2025-01-01T00:00:00.000Z',
+  name: 'Dr. James',
+  registration: '2025-01-01T00:00:00.000Z',
+  status: true,
+  labels: ['doctor'],
+  passwordUpdate: '2025-01-01T00:00:00.000Z',
+  email: 'dr.james@nexusclinic.local',
+  phone: '',
+  emailVerification: true,
+  phoneVerification: false,
+  mfa: false,
+  prefs: {},
+  targets: [],
+  accessedAt: '2025-01-01T00:00:00.000Z',
+};
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<Models.User<Models.Preferences> | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<Models.User<Models.Preferences> | null>(DEMO_USER);
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  // Check auth status on mount
+  // Auto-login with demo user when Appwrite is not configured
   useEffect(() => {
     const checkAuth = async () => {
+      if (!process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || !process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID) {
+        setUser(DEMO_USER);
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
       try {
         const currentUser = await authService.getCurrentUser();
-        setUser(currentUser);
+        setUser(currentUser ?? DEMO_USER);
       } catch (error) {
-        console.error('Auth check failed:', error);
-        setUser(null);
+        console.error('Auth check failed, falling back to demo user:', error);
+        setUser(DEMO_USER);
       } finally {
         setLoading(false);
       }
@@ -71,13 +96,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // Logout handler
+  // Logout handler (resets to demo user while dummy auto-login is active)
   const logout = async () => {
     setLoading(true);
     try {
-      await authService.logout();
-      setUser(null);
-      router.push('/login'); // Redirect to login page after logout
+      if (process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT && process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID) {
+        await authService.logout();
+      }
+      setUser(DEMO_USER);
+      router.push('/');
     } catch (error) {
       console.error('Logout failed:', error);
     } finally {

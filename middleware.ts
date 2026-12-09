@@ -5,30 +5,13 @@ import type { NextRequest } from 'next/server';
 const publicPaths = ['/login', '/register', '/forgot-password', '/reset-password'];
 
 export default function middleware(request: NextRequest) {
-  // Get the path of the request
   const path = request.nextUrl.pathname;
-  
-  // Check if the path is public
-  const isPublicPath = publicPaths.some(publicPath => path.startsWith(publicPath));
-  
-  // Get the session cookie (Appwrite names cookies `a_session_<projectId>`)
-  const isAuthenticated = request.cookies
-    .getAll()
-    .some((cookie) => cookie.name.startsWith('a_session_') && Boolean(cookie.value));
-  
-  // Redirect logic
-  if (!isAuthenticated && !isPublicPath) {
-    // Redirect to login if trying to access a protected route while unauthenticated
-    const url = new URL('/login', request.url);
-    url.searchParams.set('callbackUrl', encodeURI(request.url));
-    return NextResponse.redirect(url);
-  }
-  
-  if (isAuthenticated && isPublicPath) {
-    // Redirect to dashboard if trying to access public routes while authenticated
+
+  // Redirect auth pages to the dashboard while dummy auto-login is active
+  if (publicPaths.some((publicPath) => path.startsWith(publicPath))) {
     return NextResponse.redirect(new URL('/', request.url));
   }
-  
+
   return NextResponse.next();
 }
 
